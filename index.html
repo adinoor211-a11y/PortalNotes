@@ -127,9 +127,9 @@ const PROMPT='Ini screenshot atau struk transaksi dari aplikasi pembayaran atau 
 
 async function shrink(f){const b=await createImageBitmap(f);const s=Math.min(1,1400/Math.max(b.width,b.height));const c=document.createElement('canvas');c.width=Math.round(b.width*s);c.height=Math.round(b.height*s);c.getContext('2d').drawImage(b,0,0,c.width,c.height);return new Promise(r=>c.toBlob(r,'image/jpeg',.85))}
 const blank=o=>({app:'Lainnya',type:'keluar',amount:0,date:today(),time:'',note:'',ref:'',status:'ok',...o});
-const GEMINI_KEY='AQ.Ab8RN6IvEeaSIrc6CU-8nU7N0g4ZvCMvyFz5YtnGA_-KQTMk3A';
+const PROXY='https://gemini-proxy.adinoor211.workers.dev/';
 const GEMINI_MODELS=['gemini-3.5-flash-lite','gemini-flash-lite-latest','gemini-flash-latest','gemini-2.5-flash-lite'];
-const gUrl=m=>'https://generativelanguage.googleapis.com/v1beta/models/'+m+':generateContent';
+const gUrl=m=>PROXY+'?model='+encodeURIComponent(m);
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const b64=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=()=>rej(new Error('Gagal membaca gambar'));r.readAsDataURL(b)});
 async function readReceipt(blob){
@@ -138,7 +138,7 @@ async function readReceipt(blob){
  for(const m of GEMINI_MODELS){
   for(let t=0;t<2;t++){
    let r,j;
-   try{r=await fetch(gUrl(m),{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':GEMINI_KEY},body});j=await r.json().catch(()=>({}))}
+   try{r=await fetch(gUrl(m),{method:'POST',headers:{'Content-Type':'application/json'},body});j=await r.json().catch(()=>({}))}
    catch(e){last='Koneksi gagal. Periksa internet Anda.';await wait(1200);continue}
    if(r.ok){
     const x=((j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts)||[]).map(q=>q.text||'').join('');
